@@ -6,6 +6,14 @@
   height: 40vmin;
   pointer-events: none;
 }
+:root {
+  --primary-color: #238a5d;
+  --lightgreen-color: #41b783;
+  --icons-color: grey;
+}
+.bg-my-primary{
+  background-color: var(--primary-color);
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .App-logo {

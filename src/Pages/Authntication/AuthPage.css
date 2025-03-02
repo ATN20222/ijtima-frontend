@@ -1,0 +1,28 @@
+.Tabs li{
+    width: 50%;
+}
+.Tabs li button{
+    width: 100%;
+}
+.LoginCard{
+    width: 400px;
+}
+.LoginCard img{
+    width: 80%;
+    padding: 20px;
+}
+.FormIcon{
+    color: var(--icons-color);
+}
+@media (max-width: 768px) {
+
+    .LoginCard{
+        width: 80%;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .LoginCard img{
+        width: 100%;
+        padding: 20px;
+    }
+}

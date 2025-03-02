@@ -1,24 +1,35 @@
-import logo from './logo.svg';
+import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
 import './App.css';
+import AuthPage from './Pages/Authntication/AuthPage';
+import { useState } from 'react';
+import Sidebar from './Layout/Sidebar';
+import TobBar from './Layout/TopBar';
+import Home from './Pages/Home/Home';
 
 function App() {
+  const [isCollapsed, setIsCollapsed] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(true);
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    localStorage.removeItem('isAuthenticated');
+    window.location.reload();
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <Router>
+      <div className="d-flex">
+        {isAuthenticated && <Sidebar isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} onLogout={handleLogout} />}
+        <div className={`${!isAuthenticated ? 'w-100' : `content-area p-3 ${!isCollapsed ? 'expanded' : ''}`}`}>
+          {isAuthenticated && <TobBar onLogout={handleLogout} />}
+          <Routes>
+            <Route path="/login" element={!isAuthenticated ? <AuthPage /> : <Navigate to="/" />} />
+            <Route path="/" element={isAuthenticated ? <Home /> : <Navigate to="/login" />} />
+            <Route path="/home" element={isAuthenticated ? <Home /> : <Navigate to="/login" />} />
+          </Routes>
+        </div>
+      </div>
+    </Router>
   );
 }
 
