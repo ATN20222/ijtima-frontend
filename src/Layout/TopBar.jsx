@@ -2,14 +2,16 @@ import React, { useEffect, useState } from 'react';
 import Logo from '../Assets/Images/Logo.png';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBell } from '@fortawesome/free-regular-svg-icons';
-function TobBar() {
+import { faBars } from '@fortawesome/free-solid-svg-icons';
+function TobBar({OpenSideBar}) {
     const [name , setName] = useState('');
     useEffect(()=>{
         setName(localStorage.getItem('Name'));
     },[name]);
     return (
-        <nav className="navbar navbar-expand-lg  TopNavBar">
+        <nav className="navbar navbar-expand-lg TopNavBar">
             <div className="container-fluid">
+                <FontAwesomeIcon icon={faBars} className='TobBarIcon TopBarMenu' onClick={OpenSideBar}/>
                 <span className="navbar-brand">
                     <img src={Logo} width="150px" alt="" />
                 </span>

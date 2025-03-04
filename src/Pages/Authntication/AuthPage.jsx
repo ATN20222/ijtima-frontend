@@ -9,10 +9,18 @@ import { Facebook, Google } from "react-bootstrap-icons";
 import { faFacebook, faGithub, faGoogle } from "@fortawesome/free-brands-svg-icons";
 import Particles, { initParticlesEngine } from "@tsparticles/react";
 import { loadSlim } from "@tsparticles/slim"; // if you are going to use `loadSlim`, install the "@tsparticles/slim" package too.
+import { useNavigate } from "react-router-dom";
+import { AuthService } from "../../Services/Api";
 
-export default function AuthPage() {
+export default function AuthPage({ setIsAuthenticated }) {
     const [_, setMode] = useState("login");
     const [init, setInit] = useState(false);
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [companyName, setCompanyName] = useState("");
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+
     useEffect(() => {
         initParticlesEngine(async (engine) => {
 
@@ -21,11 +29,9 @@ export default function AuthPage() {
           setInit(true);
         });
       }, []);
-
       const particlesLoaded = (container) => {
         console.log(container);
       };
-    
       const options = useMemo(
         () => ({
           background: {
@@ -96,6 +102,46 @@ export default function AuthPage() {
         }),
         [],
       );
+      const navigate = useNavigate();
+
+      const handleLogin = async (e) => {
+        e.preventDefault();
+        setLoading(true);
+        setError("");
+        
+        try {
+            const response = await AuthService.Login(email,password);
+            localStorage.setItem("isAuthenticated", 1);
+            localStorage.setItem('isAuthenticated', '1'); // Store as a string
+            setIsAuthenticated(true);
+
+            navigate("/home");
+        } catch (err) {
+            setError(err.response?.data?.message || "Login failed. Please try again.");
+        } finally {
+            setLoading(false);
+        }
+      };
+
+    // Handle Registration
+    const handleRegister = async (e) => {
+        e.preventDefault();
+        setLoading(true);
+        setError("");
+
+        try {
+            const response = await AuthService.RegisterApi(companyName,email,password);
+            localStorage.setItem("isAuthenticated", 1);
+            alert("Registration successful! Please login.");
+            setMode("login"); // Switch to login tab
+        } catch (err) {
+            setError(err.response?.data?.message || "Registration failed. Please try again.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
     return (
         <div className="d-flex vh-100 justify-content-center flex-column align-items-center bg-light">
             {init && (
@@ -117,20 +163,24 @@ export default function AuthPage() {
                         onSelect={(k) => setMode(k)}
                     >
                         <Tab eventKey="login" title="Login">
-                            <form className="space-y-3">
+                          
+                            <form className="space-y-3" onSubmit={handleLogin}>
+                            {error && <div className="alert alert-danger">{error}</div>}
+
                                 <div className="input-group mb-3">
                                     <span className="input-group-text bg-white">
                                         <FontAwesomeIcon className="FormIcon" icon={faEnvelope} />
                                     </span>
-                                    <input type="email" className="form-control" placeholder="Email" />
+                                    <input type="email" className="form-control" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+
                                 </div>
                                 <div className="input-group mb-3">
                                     <span className="input-group-text bg-white">
                                         <FontAwesomeIcon className="FormIcon" icon={faLock} />
                                     </span>
-                                    <input type="password" className="form-control" placeholder="Password" />
+                                    <input type="password" className="form-control" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
                                 </div>
-                                <button className="btn btn-success w-100">Login</button>
+                                <button className="btn btn-success w-100" type="submit" disabled={loading} >{loading ? "Logging in..." : "Login"}</button>
                             </form>
                         </Tab>
                         <Tab eventKey="register" title="Register">

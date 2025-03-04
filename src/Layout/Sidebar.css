@@ -4,10 +4,10 @@
     height: 100vh;
     position: fixed;
     left: 10px;
-    top: 5%;
+    top: 15%;
     overflow-y: auto;
     transition: width 0.3s;
-    height: 90%;
+    height: 70%;
     z-index: 88;
     background-color: #eee !important;
     overflow: visible;
@@ -48,10 +48,11 @@
 }
 
 .TopNavBar {
-    border-radius: 15px;
+    /* border-radius: 15px; */
     position: sticky;
     top: 0;
     width: 100%;
+    background-color: white;
 }
 
 .TopNavHand {
@@ -81,6 +82,8 @@
 }
 .TobBarIcon{
     color: var(--primary-color);
+    width: 20px;
+    height: 20px;
 }
 .d-flex {
     display: flex;
@@ -91,8 +94,8 @@
     transition: margin-left 0.3s, width 0.3s;
     width: calc(100% - 70px);
     width: 100%;
-    min-height: 6688px;
-     margin-left: 70px;
+    /* min-height: 6688px; */
+    margin-left: 70px;
 
 }
 
@@ -101,5 +104,27 @@
     width: calc(100% - 70px); */
 }
 .sidebar.collapsed ul{
-    margin-top: 150px !important;
+    margin-top: 100px !important;
+}
+.TopBarMenu{
+    display: none;
+}
+@media (max-width: 768px) {
+    .content-area {
+        width:100%;
+        
+        margin-left: 0;
+    }
+    
+    .sidebar{
+        left: 0px;
+    }
+    .TopBarMenu{
+        display: inline-block;
+    }
+    .sidebar.collapsed{
+        left: -100px;
+    }
+    
+    
 }

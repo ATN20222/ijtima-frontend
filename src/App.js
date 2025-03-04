@@ -5,10 +5,15 @@ import { useState } from 'react';
 import Sidebar from './Layout/Sidebar';
 import TobBar from './Layout/TopBar';
 import Home from './Pages/Home/Home';
+import LiveStream from './Pages/Meeting/LiveStream';
+import MeetingRoom from './Pages/Meeting/MeetingRoom';
+import Room from './Pages/Meeting/Room';
 
 function App() {
   const [isCollapsed, setIsCollapsed] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(
+    localStorage.getItem('isAuthenticated') === '1'
+  );
 
   const handleLogout = () => {
     setIsAuthenticated(false);
@@ -19,13 +24,18 @@ function App() {
   return (
     <Router>
       <div className="d-flex">
-        {isAuthenticated && <Sidebar isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} onLogout={handleLogout} />}
+        {isAuthenticated && (
+          <Sidebar isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} onLogout={handleLogout} />
+        )}
         <div className={`${!isAuthenticated ? 'w-100' : `content-area p-3 ${!isCollapsed ? 'expanded' : ''}`}`}>
-          {isAuthenticated && <TobBar onLogout={handleLogout} />}
+          {isAuthenticated && <TobBar onLogout={handleLogout} OpenSideBar={() => setIsCollapsed(!isCollapsed)} />}
           <Routes>
-            <Route path="/login" element={!isAuthenticated ? <AuthPage /> : <Navigate to="/" />} />
+            <Route path="/login" element={<AuthPage setIsAuthenticated={setIsAuthenticated} />} />
             <Route path="/" element={isAuthenticated ? <Home /> : <Navigate to="/login" />} />
             <Route path="/home" element={isAuthenticated ? <Home /> : <Navigate to="/login" />} />
+            <Route path="/LiveStream" element={isAuthenticated ? <LiveStream /> : <Navigate to="/login" />} />
+            <Route path="/MeetingRoom" element={isAuthenticated ? <MeetingRoom /> : <Navigate to="/login" />} />
+            <Route path="/Meeting/:meetingId" element={isAuthenticated ? <Room /> : <Navigate to="/login" />} />
           </Routes>
         </div>
       </div>
