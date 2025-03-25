@@ -19,7 +19,7 @@ const MultiRoom = () => {
 
     useEffect(() => {
         const connection = new signalR.HubConnectionBuilder()
-            .withUrl("https://localhost:7056/MultiMeetingHub", {
+            .withUrl("https://caiman-trusting-quickly.ngrok-free.app/MultiMeetingHub", {
                 skipNegotiation: true,
                 transport: signalR.HttpTransportType.WebSockets,
                 withCredentials: true

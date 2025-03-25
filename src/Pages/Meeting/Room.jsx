@@ -19,7 +19,7 @@ const Room = () => {
 
     useEffect(() => {
         const connection = new signalR.HubConnectionBuilder()
-            .withUrl("https://localhost:7056/meetingHub", {
+            .withUrl("https://caiman-trusting-quickly.ngrok-free.app/meetingHub", {
                 skipNegotiation: true,
                 transport: signalR.HttpTransportType.WebSockets,
                 withCredentials: true
