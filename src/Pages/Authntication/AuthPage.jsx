@@ -150,7 +150,7 @@ export default function AuthPage({ setIsAuthenticated }) {
                   options={options}
                   container={particlesLoaded}
                 />
-              )}
+            )}
             <Card className="shadow-md p-4 LoginCard">
                 <Card.Header className="text-center bg-white border-0">
                     <img src={Logo} width="250px" alt="Logo" />

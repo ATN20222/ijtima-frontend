@@ -3,7 +3,7 @@ import axios from "axios";
 import Cookies from "universal-cookie";
 
 // ---------- Const Variables ---------- //
-const baseURL = 'https://localhost:7056/api';
+const baseURL = "https://caiman-trusting-quickly.ngrok-free.app/api";
 const cookie = new Cookies();
 
 // ---------- Functions ---------- //

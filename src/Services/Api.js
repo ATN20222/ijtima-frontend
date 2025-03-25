@@ -1,7 +1,7 @@
 import axios from "axios";
 import axiosInstance, { deleteToken, setToken } from "./AxiosApi";
 
-const baseURL = "https://localhost:7056/api";
+const baseURL = "https://caiman-trusting-quickly.ngrok-free.app/api";
 
 const axiosReg = axios.create({
   baseURL: baseURL,

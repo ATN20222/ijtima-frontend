@@ -8,6 +8,7 @@ import Home from './Pages/Home/Home';
 import LiveStream from './Pages/Meeting/LiveStream';
 import MeetingRoom from './Pages/Meeting/MeetingRoom';
 import Room from './Pages/Meeting/Room';
+import MultiRoom from './Pages/Meeting/MultiRoom';
 
 function App() {
   const [isCollapsed, setIsCollapsed] = useState(true);
@@ -36,6 +37,7 @@ function App() {
             <Route path="/LiveStream" element={isAuthenticated ? <LiveStream /> : <Navigate to="/login" />} />
             <Route path="/MeetingRoom" element={isAuthenticated ? <MeetingRoom /> : <Navigate to="/login" />} />
             <Route path="/Meeting/:meetingId" element={isAuthenticated ? <Room /> : <Navigate to="/login" />} />
+            <Route path="/MultiMeeting/:meetingId" element={isAuthenticated ? <MultiRoom /> : <Navigate to="/login" />} />
           </Routes>
         </div>
       </div>
