@@ -4,7 +4,6 @@ import { useParams } from "react-router-dom";
 import "./Room.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEarth, faMicrophone, faMicrophoneSlash, faVideo, faVideoSlash, faRecordVinyl, faStop, faCloudUpload, faCloudDownload } from "@fortawesome/free-solid-svg-icons";
-import { Upload } from "react-bootstrap-icons";
 import { MeetingService } from "../../Services/Api";
 
 const Room = () => {
@@ -15,7 +14,10 @@ const Room = () => {
     const [isAudioOn, setIsAudioOn] = useState(true);
     const [isVideoOn, setIsVideoOn] = useState(true);
     const [isRecording, setIsRecording] = useState(false);
+    const [hasRecording, setHasRecording] = useState(false);
     const [recordedChunks, setRecordedChunks] = useState([]);
+    const [audioContext, setAudioContext] = useState(null);
+    const [destinationNode, setDestinationNode] = useState(null);
 
     const localVideoRef = useRef(null);
     const remoteVideoRef = useRef(null);
@@ -78,11 +80,17 @@ const Room = () => {
         return () => {
             connection.stop();
             if (peerConnection.current) peerConnection.current.close();
+            if (audioContext) audioContext.close();
         };
     }, [meetingId]);
 
     const createPeerConnection = async () => {
         try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            setAudioContext(ctx);
+            const dest = ctx.createMediaStreamDestination();
+            setDestinationNode(dest);
+
             peerConnection.current = new RTCPeerConnection({
                 iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
             });
@@ -96,15 +104,33 @@ const Room = () => {
             peerConnection.current.ontrack = (event) => {
                 setRemoteStream(event.streams[0]);
                 remoteVideoRef.current.srcObject = event.streams[0];
+                
+                if (event.track.kind === 'audio') {
+                    const source = ctx.createMediaStreamSource(new MediaStream([event.track]));
+                    source.connect(dest);
+                }
             };
 
-            localStream.current = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+            localStream.current = await navigator.mediaDevices.getUserMedia({ 
+                video: true, 
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true
+                }
+            });
             localVideoRef.current.srcObject = localStream.current;
+
+            const localAudioTrack = localStream.current.getAudioTracks()[0];
+            if (localAudioTrack) {
+                const source = ctx.createMediaStreamSource(new MediaStream([localAudioTrack]));
+                source.connect(dest);
+            }
 
             localStream.current.getTracks().forEach((track) => peerConnection.current.addTrack(track, localStream.current));
         } catch (error) {
             console.error("Error accessing media devices:", error);
-            alert("Camera/Microphone access is required for video calls.");
+            alert("Microphone access is required for audio calls.");
         }
     };
 
@@ -138,8 +164,14 @@ const Room = () => {
     };
 
     const startRecording = () => {
-        if (localStream.current) {
-            mediaRecorder.current = new MediaRecorder(localStream.current, { mimeType: "video/webm" });
+        if (destinationNode) {
+            setRecordedChunks([]); // Clear previous recording
+            setHasRecording(false);
+            
+            const mixedAudioStream = destinationNode.stream;
+            mediaRecorder.current = new MediaRecorder(mixedAudioStream, { 
+                mimeType: 'audio/webm; codecs=opus' 
+            });
 
             mediaRecorder.current.ondataavailable = (event) => {
                 if (event.data.size > 0) {
@@ -147,44 +179,50 @@ const Room = () => {
                 }
             };
 
-            mediaRecorder.current.start();
+            mediaRecorder.current.onstop = () => {
+                setHasRecording(true);
+            };
+
+            mediaRecorder.current.start(100); // Collect data every 100ms
             setIsRecording(true);
         }
     };
 
     const stopRecording = () => {
-        if (mediaRecorder.current) {
+        if (mediaRecorder.current && isRecording) {
             mediaRecorder.current.stop();
             setIsRecording(false);
         }
-
     };
 
     const downloadRecording = () => {
         if (recordedChunks.length > 0) {
-            const blob = new Blob(recordedChunks, { type: "video/webm" });
+            const blob = new Blob(recordedChunks, { type: "audio/webm" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = `meeting_${meetingId}.webm`;
-            localStorage.setItem("recording", url);
+            a.download = `meeting_audio_${meetingId}.webm`;
             document.body.appendChild(a);
             a.click();
-            URL.revokeObjectURL(url);
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 100);
         }
     };
 
     const upload = async () => {
         if (recordedChunks.length > 0) {
-            const blob = new Blob(recordedChunks, { type: "video/webm" });
-        try {
-            const response = await MeetingService.UploadMeeting(meetingId, blob);
-            console.log(response);
-        } catch (error) {
-            console.error("Error uploading recording:", error);
+            const blob = new Blob(recordedChunks, { type: "audio/webm" });
+            try {
+                const response = await MeetingService.UploadMeeting(meetingId, blob);
+                console.log(response);
+            } catch (error) {
+                console.error("Error uploading recording:", error);
+            }
         }
-    }
-    }
+    };
+
     return (
         <div>
             <h2>Meeting Room: {meetingId}</h2>
@@ -213,15 +251,15 @@ const Room = () => {
                         <FontAwesomeIcon icon={faStop} />
                     </button>
                 )}
-                {recordedChunks.length > 0 && (
-                    <button className="control-btn download-btn" onClick={upload}>
-                        <FontAwesomeIcon icon={faCloudUpload}/>
-                    </button>
-                )}
-                {recordedChunks.length > 0 && (
-                    <button className="control-btn download-btn" onClick={downloadRecording}>
-                        <FontAwesomeIcon icon={faCloudDownload}/>
-                    </button>
+                {(hasRecording || recordedChunks.length > 0) && (
+                    <>
+                        <button className="control-btn download-btn" onClick={upload}>
+                            <FontAwesomeIcon icon={faCloudUpload}/>
+                        </button>
+                        <button className="control-btn download-btn" onClick={downloadRecording}>
+                            <FontAwesomeIcon icon={faCloudDownload}/>
+                        </button>
+                    </>
                 )}
             </div>
 
