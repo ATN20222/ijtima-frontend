@@ -194,6 +194,27 @@ const MeetingService = {
     } catch (error) {
       throw new Error(error.response.data.message);
     }
+  },
+  UploadMeeting: async (meetingId , audioBlob) => {
+    const formData = new FormData();
+    formData.append("file", audioBlob, `meeting_${meetingId}_audio.webm`);
+    formData.append("meetingId",meetingId)
+    try {
+     const response = await axiosInstance.post(`/meetings/upload`, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+    });
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response.data.message);
+    }
+  },
+  EndMeeting: async (meetingId) => {
+    try {
+      const response = await axiosInstance.post(`/meetings/end/${meetingId}`);
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response.data.message);
+    }
   }
 };
 

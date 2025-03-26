@@ -3,7 +3,10 @@ import * as signalR from "@microsoft/signalr";
 import { useParams } from "react-router-dom";
 import "./Room.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faEarth, faMicrophone, faMicrophoneSlash, faPhoneSlash, faVideo, faVideoSlash } from "@fortawesome/free-solid-svg-icons";
+import { faEarth, faMicrophone, faMicrophoneSlash, faVideo, faVideoSlash, faRecordVinyl, faStop, faCloudUpload, faCloudDownload } from "@fortawesome/free-solid-svg-icons";
+import { Upload } from "react-bootstrap-icons";
+import { MeetingService } from "../../Services/Api";
+
 const Room = () => {
     const { meetingId } = useParams();
     const [hubConnection, setHubConnection] = useState(null);
@@ -11,11 +14,14 @@ const Room = () => {
     const [remoteStream, setRemoteStream] = useState(null);
     const [isAudioOn, setIsAudioOn] = useState(true);
     const [isVideoOn, setIsVideoOn] = useState(true);
+    const [isRecording, setIsRecording] = useState(false);
+    const [recordedChunks, setRecordedChunks] = useState([]);
 
     const localVideoRef = useRef(null);
     const remoteVideoRef = useRef(null);
     const peerConnection = useRef(null);
     const localStream = useRef(null);
+    const mediaRecorder = useRef(null);
 
     useEffect(() => {
         const connection = new signalR.HubConnectionBuilder()
@@ -92,9 +98,7 @@ const Room = () => {
                 remoteVideoRef.current.srcObject = event.streams[0];
             };
 
-            // ✅ Get media with proper error handling
             localStream.current = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-
             localVideoRef.current.srcObject = localStream.current;
 
             localStream.current.getTracks().forEach((track) => peerConnection.current.addTrack(track, localStream.current));
@@ -113,7 +117,6 @@ const Room = () => {
         hubConnection.invoke("SendOffer", meetingId, offer);
     };
 
-    // Toggle Video
     const toggleVideo = () => {
         if (localStream.current) {
             const videoTrack = localStream.current.getVideoTracks()[0];
@@ -124,7 +127,6 @@ const Room = () => {
         }
     };
 
-    // Toggle Audio
     const toggleAudio = () => {
         if (localStream.current) {
             const audioTrack = localStream.current.getAudioTracks()[0];
@@ -135,6 +137,54 @@ const Room = () => {
         }
     };
 
+    const startRecording = () => {
+        if (localStream.current) {
+            mediaRecorder.current = new MediaRecorder(localStream.current, { mimeType: "video/webm" });
+
+            mediaRecorder.current.ondataavailable = (event) => {
+                if (event.data.size > 0) {
+                    setRecordedChunks((prev) => [...prev, event.data]);
+                }
+            };
+
+            mediaRecorder.current.start();
+            setIsRecording(true);
+        }
+    };
+
+    const stopRecording = () => {
+        if (mediaRecorder.current) {
+            mediaRecorder.current.stop();
+            setIsRecording(false);
+        }
+
+    };
+
+    const downloadRecording = () => {
+        if (recordedChunks.length > 0) {
+            const blob = new Blob(recordedChunks, { type: "video/webm" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `meeting_${meetingId}.webm`;
+            localStorage.setItem("recording", url);
+            document.body.appendChild(a);
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+    };
+
+    const upload = async () => {
+        if (recordedChunks.length > 0) {
+            const blob = new Blob(recordedChunks, { type: "video/webm" });
+        try {
+            const response = await MeetingService.UploadMeeting(meetingId, blob);
+            console.log(response);
+        } catch (error) {
+            console.error("Error uploading recording:", error);
+        }
+    }
+    }
     return (
         <div>
             <h2>Meeting Room: {meetingId}</h2>
@@ -143,28 +193,37 @@ const Room = () => {
                 <video ref={localVideoRef} autoPlay playsInline muted></video>
                 <video ref={remoteVideoRef} autoPlay playsInline></video>
             </div>
+
             <div className="floating-controls">
                 <button className="control-btn" onClick={startCall}>
-                    <FontAwesomeIcon icon={faEarth}/>
+                    <FontAwesomeIcon icon={faEarth} />
                 </button>
                 <button className="control-btn video-btn" onClick={toggleVideo}>
-                    <FontAwesomeIcon icon={!isVideoOn ?faVideoSlash: faVideo } />
+                    <FontAwesomeIcon icon={!isVideoOn ? faVideoSlash : faVideo} />
                 </button>
-
                 <button className="control-btn audio-btn" onClick={toggleAudio}>
-                    <FontAwesomeIcon icon={!isAudioOn ?  faMicrophoneSlash:faMicrophone} />
+                    <FontAwesomeIcon icon={!isAudioOn ? faMicrophoneSlash : faMicrophone} />
                 </button>
-
-                
+                {!isRecording ? (
+                    <button className="control-btn record-btn" onClick={startRecording}>
+                        <FontAwesomeIcon icon={faRecordVinyl} />
+                    </button>
+                ) : (
+                    <button className="control-btn stop-btn" onClick={stopRecording}>
+                        <FontAwesomeIcon icon={faStop} />
+                    </button>
+                )}
+                {recordedChunks.length > 0 && (
+                    <button className="control-btn download-btn" onClick={upload}>
+                        <FontAwesomeIcon icon={faCloudUpload}/>
+                    </button>
+                )}
+                {recordedChunks.length > 0 && (
+                    <button className="control-btn download-btn" onClick={downloadRecording}>
+                        <FontAwesomeIcon icon={faCloudDownload}/>
+                    </button>
+                )}
             </div>
-            
-            {/* <button className="btn btn-warning" onClick={toggleVideo}>
-            <FontAwesomeIcon icon={isVideoOn ?faVideoSlash: faVideo } />
-
-            </button>
-            <button className="btn btn-warning" onClick={toggleAudio}>
-                <FontAwesomeIcon icon={isAudioOn ? faMicrophoneSlash :  faMicrophone}/>
-            </button> */}
 
             <ul>
                 {messages.map((msg, index) => (
