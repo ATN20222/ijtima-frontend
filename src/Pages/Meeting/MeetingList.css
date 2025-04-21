@@ -1,0 +1,52 @@
+.meeting-list-container {
+  padding: 20px;
+  /* max-width: 800px; */
+  margin: 0 auto;
+}
+
+.meeting-header {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding-right: 20px;
+}
+
+.meeting-title {
+  font-weight: 600;
+}
+
+.meeting-date {
+  color: #666;
+}
+
+.meeting-details {
+  padding: 15px 0;
+}
+
+.meeting-details h4 {
+  margin-top: 15px;
+  color: #333;
+}
+
+.meeting-details p {
+  margin-top: 5px;
+  color: #555;
+  line-height: 1.5;
+}
+
+.loading {
+  text-align: center;
+  padding: 20px;
+  color: #666;
+}
+
+/* Accordion customization */
+.accordion-button:not(.collapsed) {
+  background-color: #f8f9fa;
+  color: #333;
+}
+
+.accordion-button:focus {
+  box-shadow: none;
+  border-color: rgba(0,0,0,.125);
+} 

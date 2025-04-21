@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import * as signalR from "@microsoft/signalr";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import "./Room.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEarth, faMicrophone, faMicrophoneSlash, faVideo, faVideoSlash, faRecordVinyl, faStop, faCloudUpload, faCloudDownload } from "@fortawesome/free-solid-svg-icons";
 import { MeetingService } from "../../Services/Api";
+import { Toast } from "react-bootstrap";
 
 const Room = () => {
     const { meetingId } = useParams();
+    const [show, setShow] = useState(false);
+    const [isUploading , setIsUploading] = useState(false);
     const [hubConnection, setHubConnection] = useState(null);
     const [messages, setMessages] = useState([]);
     const [remoteStream, setRemoteStream] = useState(null);
@@ -210,21 +213,43 @@ const Room = () => {
             }, 100);
         }
     };
-
+    const navigate = useNavigate();
     const upload = async () => {
         if (recordedChunks.length > 0) {
             const blob = new Blob(recordedChunks, { type: "audio/webm" });
             try {
+                setIsUploading(true);
                 const response = await MeetingService.UploadMeeting(meetingId, blob);
                 console.log(response);
+                setShow(true);
+
             } catch (error) {
                 console.error("Error uploading recording:", error);
+            }finally{
+                setIsUploading(false);
+                navigate('/MeetingList');
             }
+
         }
     };
 
     return (
         <div>
+            {isUploading && <div className="uploading-overlay">
+                <div className="spinner-border text-primary" role="status">
+                    <span className="visually-hidden">Loading...</span>
+                </div>
+            </div>}
+            {
+                <Toast onClose={() => setShow(false)} show={show} delay={3000} autohide>
+                    <Toast.Header>
+                        <strong className="me-auto">Meeting Uploaded</strong>
+                    </Toast.Header>
+                    <Toast.Body>
+                        You can find the meeting data in the meetings list
+                    </Toast.Body>
+                </Toast>
+            }
             <h2>Meeting Room: {meetingId}</h2>
 
             <div className="video-container">

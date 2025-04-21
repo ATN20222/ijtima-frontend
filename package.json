@@ -15,7 +15,7 @@
         "@tsparticles/react": "^3.0.0",
         "@tsparticles/slim": "^3.8.1",
         "axios": "^1.8.1",
-        "bootstrap": "^5.3.3",
+        "bootstrap": "^5.3.5",
         "dom": "^0.0.3",
         "react": "^18.3.1",
         "react-bootstrap": "^2.10.9",

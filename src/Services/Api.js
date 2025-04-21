@@ -162,9 +162,8 @@ const MeetingService = {
   CreateMeeting: async (meetingData) => {
     try {
       const formData = new FormData();
-      for (const key in meetingData) {
-        formData.append(key, meetingData[key]);
-      }
+      formData.append("title", meetingData.title);
+      
       const response = await axiosInstance.post(`/meetings`, formData);
       return response.data;
     } catch (error) {
@@ -200,7 +199,7 @@ const MeetingService = {
     formData.append("file", audioBlob, `meeting_${meetingId}_audio.webm`);
     formData.append("meetingId",meetingId)
     try {
-     const response = await axiosInstance.post(`/meetings/upload`, formData, {
+     const response = await axiosInstance.post(`/meetings/uploadasync`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
     });
       return response.data;
@@ -215,7 +214,17 @@ const MeetingService = {
     } catch (error) {
       throw new Error(error.response.data.message);
     }
+  },
+  GetMeetingsDataList: async () => {
+    try {
+      const response = await axiosInstance.post(`/meetings/MeetingData`);
+      console.log(response);
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response.data.message);
+    }
   }
+  
 };
 
 
