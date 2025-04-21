@@ -29,7 +29,8 @@ const MeetingList = () => {
             date: '2024-04-16'
           }
         ];
-        const response = await MeetingService.GetMeetingsDataList().reverse();
+        const response = await MeetingService.GetMeetingsDataList();
+        response.reverse();
         console.log(response);
         setMeetings(response);
         setLoading(false);
