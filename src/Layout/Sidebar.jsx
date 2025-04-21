@@ -40,7 +40,7 @@ function Sidebar({ isCollapsed, setIsCollapsed, onLogout }) {
                 <li className="nav-item">
                     <Link
                         onClick={() => setIsCollapsed(true)}
-                        to="/services"
+                        to="/MeetingList"
                         className={`nav-link text-white ${isCollapsed ? "text-center" : ""}`}
                     >
                         <FontAwesomeIcon icon={faCalendarDay} className="me-2" />

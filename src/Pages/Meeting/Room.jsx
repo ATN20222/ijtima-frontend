@@ -3,7 +3,7 @@ import * as signalR from "@microsoft/signalr";
 import { useNavigate, useParams } from "react-router-dom";
 import "./Room.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faEarth, faMicrophone, faMicrophoneSlash, faVideo, faVideoSlash, faRecordVinyl, faStop, faCloudUpload, faCloudDownload } from "@fortawesome/free-solid-svg-icons";
+import { faEarth, faMicrophone, faMicrophoneSlash, faVideo, faVideoSlash, faRecordVinyl, faStop, faCloudUpload, faCloudDownload, faPhone } from "@fortawesome/free-solid-svg-icons";
 import { MeetingService } from "../../Services/Api";
 import { Toast } from "react-bootstrap";
 
@@ -227,7 +227,7 @@ const Room = () => {
                 console.error("Error uploading recording:", error);
             }finally{
                 setIsUploading(false);
-                navigate('/MeetingList');
+                // navigate('/MeetingList');
             }
 
         }
@@ -266,6 +266,9 @@ const Room = () => {
                 </button>
                 <button className="control-btn audio-btn" onClick={toggleAudio}>
                     <FontAwesomeIcon icon={!isAudioOn ? faMicrophoneSlash : faMicrophone} />
+                </button>
+                <button className="control-btn text-danger" onClick={() => window.location.href = '/'}>
+                    <FontAwesomeIcon  icon={faPhone} />
                 </button>
                 {!isRecording ? (
                     <button className="control-btn record-btn" onClick={startRecording}>
