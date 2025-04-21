@@ -159,10 +159,10 @@ const AuthService = {
   },
 };
 const MeetingService = {
-  CreateMeeting: async (meetingData) => {
+  CreateMeeting: async (title) => {
     try {
       const formData = new FormData();
-      formData.append("title", meetingData.title);
+      formData.append("title", title);
       
       const response = await axiosInstance.post(`/meetings`, formData);
       return response.data;
